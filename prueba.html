@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e1319">
+<title>Auto Regina | Gestión del taller</title>
+<style>
+:root{--bg:#0e1319;--side:#0a0e13;--card:#171e27;--card2:#1d2631;--line:#27323f;--text:#e8edf3;--muted:#8d9aab;--accent:#f5a524;--accent-ink:#2a1b00;--green:#2fc08a;--red:#ef6b6b;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;transition:filter .15s,transform .05s}
+button:hover{filter:brightness(1.1)}
+button:active{transform:translateY(1px)}
+::-webkit-scrollbar{height:8px;width:8px}::-webkit-scrollbar-thumb{background:#2c394a;border-radius:8px}
+.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:var(--side);border-right:1px solid var(--line);color:var(--text);padding:20px 14px;display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;padding:8px 8px 18px;border-bottom:1px solid var(--line)}
+.brand-mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 65%,#fff),var(--accent));display:grid;place-items:center;color:var(--accent-ink);font-size:19px;font-weight:900;letter-spacing:.5px}
+.brand strong{display:block;letter-spacing:2px;font-size:14px}
+.brand small{color:var(--muted)}
+.nav{display:grid;gap:4px;margin-top:18px}
+.nav button{border:0;background:transparent;color:var(--muted);text-align:left;padding:12px 14px;border-radius:10px;border-left:3px solid transparent}
+.nav button:hover{background:#ffffff0a;color:var(--text)}
+.nav button.active{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);border-left-color:var(--accent);font-weight:650}
+.side-foot{margin-top:auto;color:var(--muted);font-size:12px;padding:12px;border-top:1px solid var(--line)}
+.main{margin-left:250px;padding:28px;max-width:1500px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
+.topbar h1{margin:2px 0;font-size:27px;letter-spacing:-.3px}
+.eyebrow{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700}
+.muted{color:var(--muted);font-size:13px}
+.user-chip{background:var(--card);border:1px solid var(--line);padding:9px 13px;border-radius:20px;font-size:12px;color:var(--muted)}
+.page{display:none}.page.active{display:block}
+.welcome{background:radial-gradient(120% 160% at 100% 0,color-mix(in srgb,var(--accent) 20%,transparent) 0,transparent 55%),var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;margin-bottom:20px}
+.welcome h2{margin:0 0 6px;font-size:24px}.welcome p{margin:0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.stats .stat{margin-bottom:0;border-top:3px solid var(--accent)}
+.stat strong{display:block;font-size:30px;color:var(--text);margin-top:6px;letter-spacing:-.5px}
+.stat-top{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.panel h3{margin:0;font-size:17px}
+.field,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--bg);color:var(--text);outline:none}
+.field::placeholder{color:#5e6b7c}
+.field:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
+select option{background:var(--card);color:var(--text)}
+input[type=date]{color-scheme:dark}
+label{display:block;font-size:12px;font-weight:650;margin-bottom:6px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-grid .full{grid-column:1/-1}
+.toolbar{display:flex;gap:10px;margin-bottom:14px}
+.search{flex:1}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:650}
+.primary{background:var(--accent);color:var(--accent-ink)}
+.gold{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 33%,transparent)}
+.light{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.danger{background:#ef6b6b1c;color:var(--red);border:1px solid #ef6b6b40}
+.small{padding:6px 10px;font-size:12px;border-radius:8px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{text-align:left;padding:12px 12px;border-bottom:1px solid var(--line);font-size:13px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#ffffff06}
+th{color:var(--muted);background:var(--card2);font-size:11px;text-transform:uppercase;letter-spacing:.8px}
+td strong{color:var(--text)}
+td small{color:var(--muted)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-block;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;background:#8d9aab26;color:var(--muted)}
+.badge.green{background:#2fc08a22;color:var(--green)}
+.badge.gold{background:var(--accent)22;color:var(--accent)}
+.empty{text-align:center;color:var(--muted);padding:28px}
+.modal-backdrop{position:fixed;inset:0;background:#05080cd9;backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:15px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(680px,100%);max-height:92vh;overflow:auto;box-shadow:0 30px 80px #000a}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-head h2{margin:0;font-size:20px}
+.close{border:0;background:var(--card2);color:var(--text);border-radius:8px;padding:7px 12px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.notice{padding:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);color:var(--accent);border-radius:10px;margin-bottom:12px}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+#qrCanvas{background:#fff;padding:14px;border-radius:14px}
+@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+.sidebar{position:static;width:auto;padding:12px;border-right:0;border-bottom:1px solid var(--line)}
+.brand{padding:3px 4px 10px;border:0}
+.nav{display:flex;overflow:auto;margin-top:6px}
+.nav button{white-space:nowrap;padding:9px 12px;border-left:0;border-bottom:3px solid transparent}
+.nav button.active{border-bottom-color:var(--accent)}
+.side-foot{display:none}
+.main{margin:0;padding:16px 12px}
+.topbar{flex-direction:column;align-items:flex-start}
+.topbar h1{font-size:22px}
+.user-chip{display:none}
+.stats{gap:8px}
+.stat{padding:13px}
+.stat strong{font-size:24px}
+.form-grid{grid-template-columns:1fr}
+.form-grid .full{grid-column:auto}
+.panel{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<div class="brand">
+<div class="brand-mark">AR</div>
+<div><strong>AUTO REGINA</strong><small>Gestión de taller</small></div>
+</div>
+<nav class="nav">
+<button class="active" data-page="inicio">▦ Inicio</button>
+<button data-page="clientes">♙ Clientes</button>
+<button data-page="vehiculos">🚘 Vehículos</button>
+<button data-page="ordenes">▤ Órdenes</button>
+<button data-page="turnos">📅 Solicitudes de turno</button>
+<button data-page="servicios">⚙ Servicios</button>
+</nav>
+<div class="side-foot" id="firebaseStatus">Conectando con Firebase...</div>
+</aside>
+<main class="main">
+<header class="topbar">
+<div><div class="eyebrow">Panel de administración</div><h1 id="pageTitle">Inicio</h1></div>
+<div class="quick">
+<span class="user-chip">🔧 Taller Auto Regina</span>
+<button class="btn light" id="generalQr">QR turnos</button>
+<button class="btn gold" id="quickOrder">+ Nueva orden</button>
+</div>
+</header>
+<section class="page active" id="page-inicio">
+<div class="welcome"><h2>Bienvenido a Auto Regina</h2><p>Administrá clientes, vehículos y trabajos de tu taller.</p></div>
+<div class="stats">
+<div class="stat"><div class="stat-top">Clientes registrados</div><strong id="statClients">0</strong></div>
+<div class="stat"><div class="stat-top">Vehículos</div><strong id="statVehicles">0</strong></div>
+<div class="stat"><div class="stat-top">Órdenes totales</div><strong id="statOrders">0</strong></div>
+<div class="stat"><div class="stat-top">Órdenes pendientes</div><strong id="statPending">0</strong></div>
+</div>
+<div class="panel"><div class="panel-head"><h3>Accesos rápidos</h3></div><div class="quick">
+<button class="btn primary" data-go="clientes">+ Registrar cliente</button>
+<button class="btn light" data-go="vehiculos">+ Registrar vehículo</button>
+<button class="btn light" data-go="ordenes">+ Crear orden</button>
+<button class="btn gold" data-go="turnos">Ver solicitudes</button>
+</div></div>
+<div class="panel"><div class="panel-head"><h3>Últimas órdenes</h3><button class="btn light small" data-go="ordenes">Ver todas</button></div><div id="recentOrders"></div></div>
+</section>
+<section class="page" id="page-clientes"><div class="panel">
+<div class="panel-head"><h3>Clientes</h3><button class="btn primary" id="addClient">+ Nuevo cliente</button></div>
+<div class="toolbar"><input class="field search" id="searchClients" placeholder="Buscar nombre, teléfono o DNI..."></div><div id="clientsTable"></div>
+</div></section>
+<section class="page" id="page-vehiculos"><div class="panel">
+<div class="panel-head"><h3>Vehículos</h3><button class="btn primary" id="addVehicle">+ Nuevo vehículo</button></div>
+<div class="toolbar"><input class="field search" id="searchVehicles" placeholder="Buscar patente, marca o modelo..."></div><div id="vehiclesTable"></div>
+</div></section>
+<section class="page" id="page-ordenes"><div class="panel">
+<div class="panel-head"><h3>Órdenes de trabajo</h3><button class="btn primary" id="addOrder">+ Nueva orden</button></div>
+<div class="toolbar"><input class="field search" id="searchOrders" placeholder="Buscar orden, patente o cliente..."></div><div id="ordersTable"></div>
+</div></section>
+<section class="page" id="page-turnos"><div class="panel">
+<div class="panel-head"><h3>Solicitudes de turno</h3><span class="badge gold" id="turnosCount">0 pendientes</span></div>
+<p class="muted">Solicitudes recibidas desde el formulario público de Auto Regina.</p>
+<div id="turnosTable"></div>
+</div></section>
+<section class="page" id="page-servicios"><div class="panel">
+<div class="panel-head"><h3>Servicios del taller</h3><button class="btn primary" id="addService">+ Agregar servicio</button></div>
+<p class="muted">Categorías de trabajo de Auto Regina.</p><div id="servicesList"></div>
+</div></section>
+</main>
+</div>
+<div class="modal-backdrop" id="qrBackdrop"><div class="modal" style="width:min(520px,100%)">
+<div class="modal-head"><h2 id="qrTitle">QR</h2><button class="close" id="closeQr">×</button></div>
+<div style="display:flex;justify-content:center;padding:12px"><div id="qrCanvas"></div></div>
+<p id="qrDescription" class="muted"></p><label>Enlace para compartir</label><input id="qrUrl" class="field" readonly>
+<div class="modal-actions"><button class="btn light" id="copyQr">Copiar enlace</button><button class="btn primary" id="sendQr">Enviar por WhatsApp</button></div>
+</div></div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal">
+<div class="modal-head"><h2 id="modalTitle">Formulario</h2><button class="close" id="closeModal">×</button></div>
+<form id="modalForm"><div id="modalFields"></div><div class="modal-actions">
+<button type="button" class="btn light" id="cancelModal">Cancelar</button><button type="submit" class="btn primary">Guardar</button>
+</div></form>
+</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const firebaseConfig={
+apiKey:"AIzaSyAPKOuYBpHuqyEVNJOENPUH1113OBvykyk",
+authDomain:"autoregina.firebaseapp.com",
+databaseURL:"https://autoregina-default-rtdb.firebaseio.com",
+projectId:"autoregina",
+storageBucket:"autoregina.firebasestorage.app",
+messagingSenderId:"525939629424",
+appId:"1:525939629424:web:5da2c8ea08b2bc5659c3b5",
+measurementId:"G-GJE4HVT7KT"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.database();
+let firebaseReady=false;
+let editing=null;
+let currentType=null;
+let solicitudesTurno=[];
+const store={
+clients:[],vehicles:[],orders:[],
+services:['Mecánica general','Electricidad','Inyección electrónica','Revisión','Mantenimiento','Frenos','Embrague','Cambio de aceite','Otros']
+};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(Number(n)||0);
+const today=()=>new Date().toISOString().slice(0,10);
+function secureToken(){
+return (crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Math.random().toString(36).slice(2,10);
+}
+async function save(){
+Object.entries(store).forEach(([k,v])=>localStorage.setItem('ar_'+k,JSON.stringify(v)));
+renderAll();
+if(!firebaseReady){alert('Firebase todavía se está conectando. Esperá unos segundos.');return false;}
+try{
+await db.ref('taller').update(store);
+const publicData={};
+store.orders.forEach(o=>{
+if(o.qrToken)publicData[o.qrToken]={
+number:o.number,date:o.date,client:String(o.clientLabel||'').split(' · ')[0],
+vehicle:o.vehicleLabel,service:o.service,status:o.status,km:o.km,total:o.total,
+description:o.description,notes:o.notes,updatedAt:Date.now()
+};
+});
+await db.ref('publicTracking').set(publicData);
+return true;
+}catch(err){console.error(err);alert('No se pudo guardar en Firebase: '+err.message);return false;}
+}
+async function connectFirebase(){
+try{
+await new Promise(r=>{const w=()=>window.__authReady?window.__authReady.then(r):setTimeout(w,50);w();});
+const KS=['clients','vehicles','orders','services'];const ss=await Promise.all(KS.map(k=>db.ref('taller/'+k).once('value')));const data={};KS.forEach((k,i)=>{if(ss[i].exists())data[k]=ss[i].val();});const snap={exists:()=>Object.keys(data).length>0};
+if(snap.exists()){
+
+store.clients=Array.isArray(data.clients)?data.clients:Object.values(data.clients||{});
+store.vehicles=Array.isArray(data.vehicles)?data.vehicles:Object.values(data.vehicles||{});
+store.orders=Array.isArray(data.orders)?data.orders:Object.values(data.orders||{});
+store.services=Array.isArray(data.services)?data.services:Object.values(data.services||{});
+if(!store.services.length)store.services=['Mecánica general','Electricidad','Inyección electrónica','Revisión','Mantenimiento','Frenos','Embrague','Cambio de aceite','Otros'];
+}
+firebaseReady=true;
+$('#firebaseStatus').textContent='Conectado a Firebase · Datos sincronizados';
+db.ref('solicitudesTurno').on('value',snap=>{
+const data=snap.val()||{};
+solicitudesTurno=Object.entries(data).map(([id,v])=>({id,...v})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+renderTurnos();
+},err=>{
+console.error(err);
+$('#turnosTable').innerHTML='<div class="empty">No se pudieron cargar las solicitudes. Revisá las reglas de Firebase.</div>';
+});
+renderAll();
+if(!snap.exists())await save();
+}catch(err){
+console.error(err);
+$('#firebaseStatus').textContent='Error de conexión con Firebase';
+alert('No se pudo conectar a Firebase: '+err.message+'. Revisá el acceso anónimo y las reglas de Firebase.');
+}
+}
+function go(page){
+document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));
+document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+$('#pageTitle').textContent={inicio:'Inicio',clientes:'Clientes',vehiculos:'Vehículos',ordenes:'Órdenes de trabajo',turnos:'Solicitudes de turno',servicios:'Servicios'}[page]||'Auto Regina';
+if(page==='turnos')renderTurnos();
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+function modal(title,fields,type,item=null){
+currentType=type;editing=item?.id||null;
+$('#modalTitle').textContent=title;
+$('#modalFields').innerHTML='<div class="form-grid">'+fields+'</div>';
+$('#modalBackdrop').classList.add('show');
+}
+function closeModal(){$('#modalBackdrop').classList.remove('show');$('#modalForm').reset();editing=null;currentType=null;}
+$('#closeModal').onclick=$('#cancelModal').onclick=closeModal;
+$('#modalBackdrop').onclick=e=>{if(e.target.id==='modalBackdrop')closeModal();};
+function field(name,label,placeholder='',value='',kind='text',full=false,required=false){
+return `<div class="${full?'full':''}"><label>${label}</label><input class="field" name="${name}" type="${kind}" placeholder="${placeholder}" value="${esc(value)}" ${required?'required':''}></div>`;
+}
+function selectField(name,label,options,value='',full=false){
+const opts=value&&!options.includes(value)?[value,...options]:options;
+return `<div class="${full?'full':''}"><label>${label}</label><select name="${name}" class="field" required><option value="">Seleccionar...</option>${opts.map(o=>`<option ${o===value?'selected':''} value="${esc(o)}">${esc(o)}</option>`).join('')}</select></div>`;
+}
+function openClient(c=null){
+modal(c?'Editar cliente':'Nuevo cliente',[
+field('name','Nombre y apellido','Nombre completo',c?.name,'text',false,true),
+field('phone','Teléfono / WhatsApp','2984...',c?.phone,'tel',false,true),
+field('dni','DNI / CUIT','Documento',c?.dni),
+field('email','Correo electrónico','correo@ejemplo.com',c?.email,'email'),
+field('address','Dirección','Localidad y dirección',c?.address,'text',true)
+].join(''),'client',c);
+}
+function openVehicle(v=null){
+const current=store.clients.find(c=>c.id===v?.clientId);
+modal(v?'Editar vehículo':'Nuevo vehículo',[
+selectField('clientId','Propietario',store.clients.map(c=>c.name+' · '+c.phone),current?current.name+' · '+current.phone:'',true),
+field('plate','Patente','AA123BB',v?.plate,'text',false,true),
+field('brand','Marca','Ej. Renault',v?.brand,'text',false,true),
+field('model','Modelo','Ej. Duster',v?.model,'text',false,true),
+field('year','Año','2020',v?.year,'number'),
+field('km','Kilometraje','Kilómetros',v?.km,'number'),
+field('color','Color','Color',v?.color),
+field('vin','N° de chasis','Opcional',v?.vin)
+].join(''),'vehicle',v);
+if(!store.clients.length)$('#modalFields').insertAdjacentHTML('afterbegin','<div class="notice full">Primero registrá un cliente.</div>');
+}
+function openOrder(o=null){
+const clientOpts=store.clients.map(c=>c.name+' · '+c.phone);
+const vehicleOpts=store.vehicles.map(v=>v.plate+' · '+v.brand+' '+v.model);
+modal(o?'Editar orden':'Nueva orden',[
+field('date','Fecha de ingreso','',o?.date||today(),'date'),
+selectField('clientLabel','Cliente',clientOpts,o?.clientLabel||'',true),
+selectField('vehicleLabel','Vehículo / patente',vehicleOpts,o?.vehicleLabel||'',true),
+selectField('service','Tipo de servicio',store.services,o?.service||''),
+selectField('status','Estado',['Pendiente','En reparación','Esperando repuestos','Finalizada','Entregada'],o?.status||'Pendiente'),
+field('km','Kilometraje al ingreso','Km',o?.km,'number'),
+field('total','Total estimado ($)','0',o?.total,'number'),
+field('description','Diagnóstico / trabajo','Detalle',o?.description,'text',true),
+field('notes','Observaciones','Notas',o?.notes,'text',true)
+].join(''),'order',o);
+}
+function openService(s=null){
+modal(s?'Editar servicio':'Agregar servicio',[field('name','Nombre del servicio','Ej. Distribución',s?.name||'','text',true,true)].join(''),'service',s?{id:s.id,name:s.name}:null);
+}
+$('#addClient').onclick=()=>openClient();
+$('#addVehicle').onclick=()=>openVehicle();
+$('#addOrder').onclick=()=>openOrder();
+$('#addService').onclick=()=>openService();
+$('#quickOrder').onclick=()=>{go('ordenes');openOrder();};
+function showQr(title,description,url,phone=''){
+$('#qrTitle').textContent=title;$('#qrDescription').textContent=description;$('#qrUrl').value=url;$('#qrCanvas').innerHTML='';
+if(window.QRCode)new QRCode($('#qrCanvas'),{text:url,width:220,height:220,colorDark:'#0e1319',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+else $('#qrCanvas').textContent='No se pudo cargar el generador QR.';
+$('#qrBackdrop').classList.add('show');
+$('#sendQr').onclick=()=>{const msg=encodeURIComponent('Hola, te compartimos el acceso de Auto Regina: '+url);window.open('https://wa.me/'+phone+'?text='+msg,'_blank');};
+}
+$('#generalQr').onclick=()=>{
+const url=new URL('solicitar-turno.html',location.href).href;
+showQr('QR para solicitar turnos','Compartí este QR para que tus clientes pidan un turno.',url);
+};
+$('#closeQr').onclick=()=>$('#qrBackdrop').classList.remove('show');
+$('#qrBackdrop').onclick=e=>{if(e.target.id==='qrBackdrop')$('#qrBackdrop').classList.remove('show');};
+$('#copyQr').onclick=async()=>{
+try{await navigator.clipboard.writeText($('#qrUrl').value);$('#copyQr').textContent='Copiado';}
+catch(e){$('#qrUrl').select();document.execCommand('copy');$('#copyQr').textContent='Copiado';}
+};
+$('#modalForm').onsubmit=async e=>{
+e.preventDefault();
+const d=Object.fromEntries(new FormData(e.target));
+const id=editing||crypto.randomUUID();
+if(currentType==='client'){const x={id,...d};store.clients=store.clients.filter(a=>a.id!==id).concat(x);}
+if(currentType==='vehicle'){
+const c=store.clients.find(a=>a.name+' · '+a.phone===d.clientId);
+const x={id,...d,clientId:c?.id||'',clientName:c?.name||d.clientId};
+store.vehicles=store.vehicles.filter(a=>a.id!==id).concat(x);
+}
+if(currentType==='order'){
+const previous=store.orders.find(a=>a.id===id);
+const x={id,number:previous?.number||('OT-'+String(Date.now()).slice(-6)),qrToken:previous?.qrToken||secureToken(),...d};
+store.orders=store.orders.filter(a=>a.id!==id).concat(x);
+}
+if(currentType==='service'){const n=(d.name||'').trim();if(n&&!store.services.includes(n))store.services.push(n);}
+closeModal();await save();
+};
+function del(type,id){
+if(!confirm('¿Seguro que querés eliminar este registro?'))return;
+store[type]=store[type].filter(x=>x.id!==id);
+save();
+}
+function table(headers,rows){
+if(!rows.length)return '<div class="empty">Todavía no hay registros.</div>';
+return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+function renderClients(){
+const q=($('#searchClients').value||'').toLowerCase();
+const a=store.clients.filter(c=>[c.name,c.phone,c.dni].join(' ').toLowerCase().includes(q));
+$('#clientsTable').innerHTML=table(['Cliente','Teléfono','DNI / CUIT','Dirección','Acciones'],a.map(c=>`<tr>
+<td><strong>${esc(c.name)}</strong></td><td>${esc(c.phone)}</td><td>${esc(c.dni)}</td><td>${esc(c.address)}</td>
+<td><div class="actions"><button class="btn light small" onclick="editItem('clients','${c.id}')">Editar</button><button class="btn danger small" onclick="del('clients','${c.id}')">Eliminar</button></div></td>
+</tr>`));
+}
+function renderVehicles(){
+const q=($('#searchVehicles').value||'').toLowerCase();
+const a=store.vehicles.filter(v=>[v.plate,v.brand,v.model,v.clientName].join(' ').toLowerCase().includes(q));
+$('#vehiclesTable').innerHTML=table(['Patente','Vehículo','Propietario','Año','Km','Acciones'],a.map(v=>`<tr>
+<td><strong>${esc(v.plate)}</strong></td><td>${esc(v.brand)} ${esc(v.model)}</td><td>${esc(v.clientName)}</td><td>${esc(v.year)}</td><td>${esc(v.km)}</td>
+<td><div class="actions"><button class="btn light small" onclick="editItem('vehicles','${v.id}')">Editar</button><button class="btn danger small" onclick="del('vehicles','${v.id}')">Eliminar</button></div></td>
+</tr>`));
+}
+function renderOrders(){
+const q=($('#searchOrders').value||'').toLowerCase();
+const a=store.orders.filter(o=>[o.number,o.clientLabel,o.vehicleLabel,o.service].join(' ').toLowerCase().includes(q));
+$('#ordersTable').innerHTML=table(['Orden','Fecha','Cliente','Vehículo','Servicio','Estado','Total','Acciones'],a.sort((x,y)=>String(y.date).localeCompare(String(x.date))).map(o=>`<tr>
+<td><strong>${esc(o.number)}</strong></td><td>${esc(o.date)}</td><td>${esc(o.clientLabel)}</td><td>${esc(o.vehicleLabel)}</td><td>${esc(o.service)}</td>
+<td><span class="badge ${o.status==='Finalizada'||o.status==='Entregada'?'green':'gold'}">${esc(o.status)}</span></td><td>${money(o.total)}</td>
+<td><div class="actions"><button class="btn light small" onclick="editItem('orders','${o.id}')">Editar</button><button class="btn gold small" onclick="shareOrderQr('${o.id}')">QR / WhatsApp</button><button class="btn danger small" onclick="del('orders','${o.id}')">Eliminar</button></div></td>
+</tr>`));
+}
+function renderServices(){
+$('#servicesList').innerHTML=store.services.map((s,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid var(--line)"><span>⚙ ${esc(s)}</span><button class="btn danger small" onclick="removeService(${i})">Quitar</button></div>`).join('')||'<div class="empty">No hay servicios.</div>';
+}
+function removeService(i){if(confirm('¿Quitar este servicio?')){store.services.splice(i,1);save();}}
+
+/* SOLICITUDES DE TURNO: aceptar, rechazar, crear orden y eliminar */
+function renderTurnos(){
+const pendientes=solicitudesTurno.filter(t=>(t.status||'pendiente').toLowerCase()==='pendiente').length;
+$('#turnosCount').textContent=pendientes+' pendientes';
+if(!solicitudesTurno.length){$('#turnosTable').innerHTML='<div class="empty">Todavía no hay solicitudes de turno.</div>';return;}
+$('#turnosTable').innerHTML=table(
+['Cliente','Teléfono','Vehículo','Servicio','Fecha solicitada','Estado','Acciones'],
+solicitudesTurno.map(t=>{
+const estado=(t.status||'pendiente').toLowerCase();
+const acciones=estado==='pendiente'
+? `<button class="btn primary small" onclick="estadoTurno('${t.id}','aceptado')">Aceptar</button><button class="btn danger small" onclick="estadoTurno('${t.id}','rechazado')">Rechazar</button>`
+: `<button class="btn light small" onclick="estadoTurno('${t.id}','pendiente')">Reabrir</button>`;
+const orden=t.orderCreated
+? '<span class="badge green">Orden creada</span>'
+: `<button class="btn gold small" onclick="crearOrdenDesdeTurno('${t.id}')">Crear orden</button>`;
+return `<tr>
+<td><strong>${esc(t.name)}</strong><br><small>${esc(t.details||t.notes||'')}</small></td>
+<td>${esc(t.phone)}</td><td>${esc(t.vehicle)}</td><td>${esc(t.service)}</td><td>${esc(t.date)}</td>
+<td><span class="badge ${estado==='aceptado'?'green':estado==='pendiente'?'gold':''}">${esc(t.status||'Pendiente')}</span></td>
+<td><div class="actions">${acciones}${orden}<button class="btn danger small" onclick="eliminarTurno('${t.id}')">Eliminar</button></div></td>
+</tr>`;
+})
+);
+}
+window.estadoTurno=async(id,status)=>{
+try{await db.ref('solicitudesTurno/'+id).update({status,updatedAt:firebase.database.ServerValue.TIMESTAMP});}
+catch(e){alert('No se pudo actualizar el turno: '+e.message);}
+};
+window.eliminarTurno=async(id)=>{
+const turno=solicitudesTurno.find(t=>t.id===id);
+if(!turno){alert('No se encontró la solicitud. Actualizá la página e intentá nuevamente.');return;}
+const nombre=turno.name||'esta solicitud';
+if(!confirm('¿Estás seguro de que querés eliminar la solicitud de '+nombre+'? Esta acción no se puede deshacer.'))return;
+try{
+await db.ref('solicitudesTurno/'+id).remove();
+alert('Solicitud eliminada correctamente.');
+}catch(error){
+console.error('Error al eliminar solicitud:',error);
+alert('No se pudo eliminar la solicitud: '+error.message);
+}
+};
+window.crearOrdenDesdeTurno=async(id)=>{
+const t=solicitudesTurno.find(x=>x.id===id);
+if(!t||t.orderCreated)return;
+if(!confirm('¿Crear una orden de trabajo a partir de esta solicitud?'))return;
+const uid=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2);
+const order={
+id:uid,number:'OT-'+String(Date.now()).slice(-6),qrToken:secureToken(),
+date:today(),clientLabel:t.name+' · '+t.phone,vehicleLabel:t.vehicle,service:t.service,
+status:'Pendiente',km:'',total:'',description:'Solicitud de turno para '+t.date,
+notes:t.details||t.notes||''
+};
+store.orders.push(order);
+const ok=await save();
+if(!ok){store.orders=store.orders.filter(o=>o.id!==uid);renderAll();return;}
+try{
+await db.ref('solicitudesTurno/'+id).update({
+orderCreated:true,orderId:uid,status:'aceptado',
+updatedAt:firebase.database.ServerValue.TIMESTAMP
+});
+alert('Orden '+order.number+' creada. Podés verla en Órdenes y generar su QR.');
+}catch(e){alert('La orden se guardó, pero no se pudo actualizar la solicitud: '+e.message);}
+};
+
+/* QR DE ORDEN Y SEGUIMIENTO */
+window.shareOrderQr=(id)=>{
+const o=store.orders.find(x=>x.id===id);if(!o)return;
+const url=new URL('seguimiento.html',location.href);
+url.searchParams.set('token',o.qrToken||(o.qrToken=secureToken()));
+const phone=store.clients.find(c=>c.name+' · '+c.phone===o.clientLabel)?.phone||'';
+showQr('QR de '+o.number,`${o.vehicleLabel||'Vehículo'} · ${o.clientLabel||'Cliente'} · ${o.status}`,url.href,phone.replace(/\D/g,''));
+};
+window.editItem=(type,id)=>{
+const item=store[type].find(x=>x.id===id);
+if(type==='clients')openClient(item);
+if(type==='vehicles')openVehicle(item);
+if(type==='orders')openOrder(item);
+};
+window.del=del;
+window.removeService=removeService;
+function renderAll(){
+renderClients();renderVehicles();renderOrders();renderServices();
+$('#statClients').textContent=store.clients.length;
+$('#statVehicles').textContent=store.vehicles.length;
+$('#statOrders').textContent=store.orders.length;
+$('#statPending').textContent=store.orders.filter(o=>!['Finalizada','Entregada'].includes(o.status)).length;
+const recent=[...store.orders].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
+$('#recentOrders').innerHTML=recent.length
+?table(['Orden','Fecha','Vehículo','Estado','Total'],recent.map(o=>`<tr><td><strong>${esc(o.number)}</strong></td><td>${esc(o.date)}</td><td>${esc(o.vehicleLabel)}</td><td><span class="badge">${esc(o.status)}</span></td><td>${money(o.total)}</td></tr>`))
+:'<div class="empty">Todavía no hay órdenes de trabajo.</div>';
+renderTurnos();
+}
+['searchClients','searchVehicles','searchOrders'].forEach(id=>{
+$('#'+id).addEventListener('input',()=>({searchClients:renderClients,searchVehicles:renderVehicles,searchOrders:renderOrders}[id])());
+});
+renderAll();
+connectFirebase();
+</script>
+<script>
+/* ===== MEJORAS: filtro, imprimir, WhatsApp, historial, caja y recordatorios ===== */
+(function(){
+const ST=['Pendiente','En reparación','Esperando repuestos','Finalizada','Entregada'];
+const done=s=>['Finalizada','Entregada'].includes(s);
+const digits=s=>String(s||'').replace(/\D/g,'');
+const phoneOf=o=>digits(store.clients.find(c=>c.name+' · '+c.phone===o.clientLabel)?.phone);
+$('#page-ordenes .toolbar').insertAdjacentHTML('beforeend','<select id="filterStatus" class="field" style="max-width:210px"><option value="">Todos los estados</option>'+ST.map(s=>`<option>${s}</option>`).join('')+'</select>');
+$('#filterStatus').onchange=()=>renderOrders();
+$('#page-inicio .panel').insertAdjacentHTML('beforebegin','<div id="extraPanel"></div>');
+renderOrders=function(){
+const q=($('#searchOrders').value||'').toLowerCase(),f=$('#filterStatus').value;
+const a=store.orders.filter(o=>(!f||o.status===f)&&[o.number,o.clientLabel,o.vehicleLabel,o.service].join(' ').toLowerCase().includes(q));
+$('#ordersTable').innerHTML=table(['Orden','Fecha','Cliente','Vehículo','Servicio','Estado','Total','Acciones'],[...a].sort((x,y)=>String(y.date).localeCompare(String(x.date))).map(o=>`<tr>
+<td><strong>${esc(o.number)}</strong></td><td>${esc(o.date)}</td><td>${esc(o.clientLabel)}</td><td>${esc(o.vehicleLabel)}</td><td>${esc(o.service)}</td>
+<td><span class="badge ${done(o.status)?'green':'gold'}">${esc(o.status)}</span></td><td>${money(o.total)}</td>
+<td><div class="actions"><button class="btn light small" onclick="editItem('orders','${o.id}')">Editar</button><button class="btn gold small" onclick="avisarOrden('${o.id}')">Avisar</button><button class="btn light small" onclick="printOrder('${o.id}')">Imprimir</button><button class="btn light small" onclick="shareOrderQr('${o.id}')">QR</button><button class="btn danger small" onclick="del('orders','${o.id}')">Eliminar</button></div></td></tr>`));
+};
+const _rv=renderVehicles;
+renderVehicles=function(){_rv();document.querySelectorAll('#vehiclesTable tbody tr').forEach((tr,i)=>{});
+const q=($('#searchVehicles').value||'').toLowerCase();
+const a=store.vehicles.filter(v=>[v.plate,v.brand,v.model,v.clientName].join(' ').toLowerCase().includes(q));
+$('#vehiclesTable').innerHTML=table(['Patente','Vehículo','Propietario','Año','Km','Acciones'],a.map(v=>`<tr>
+<td><strong>${esc(v.plate)}</strong></td><td>${esc(v.brand)} ${esc(v.model)}</td><td>${esc(v.clientName)}</td><td>${esc(v.year)}</td><td>${esc(v.km)}</td>
+<td><div class="actions"><button class="btn gold small" onclick="verHistorial('${v.id}')">Historial</button><button class="btn light small" onclick="editItem('vehicles','${v.id}')">Editar</button><button class="btn danger small" onclick="del('vehicles','${v.id}')">Eliminar</button></div></td></tr>`));
+};
+window.avisarOrden=id=>{
+const o=store.orders.find(x=>x.id===id);if(!o)return;
+const nombre=String(o.clientLabel||'').split(' · ')[0],v=o.vehicleLabel||'tu vehículo';
+const T={'Pendiente':`recibimos ${v}. Te avisamos cuando empecemos.`,'En reparación':`estamos trabajando en ${v}.`,'Esperando repuestos':`${v} está esperando repuestos. Te avisamos cuando lleguen.`,'Finalizada':`${v} ya está listo para retirar.`,'Entregada':`gracias por confiar en nosotros por ${v}.`};
+const url=new URL('seguimiento.html',location.href);url.searchParams.set('token',o.qrToken||'');
+const msg=`Hola ${nombre}, te escribimos de Auto Regina: ${T[o.status]||'actualizamos tu orden.'} Orden ${o.number}. Seguimiento: ${url.href}`;
+window.open('https://wa.me/'+phoneOf(o)+'?text='+encodeURIComponent(msg),'_blank');
+};
+window.printOrder=id=>{
+const o=store.orders.find(x=>x.id===id);if(!o)return;
+const w=window.open('','_blank');if(!w){alert('Permití las ventanas emergentes para imprimir.');return;}
+const r=(k,v)=>`<tr><th>${k}</th><td>${esc(v||'—')}</td></tr>`;
+w.document.write(`<!DOCTYPE html><html lang="es"><meta charset="UTF-8"><title>${esc(o.number)}</title><style>body{font:14px system-ui,Arial;margin:30px;color:#111}h1{margin:0}small{color:#666}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #ccc;padding:9px;text-align:left}th{width:30%;background:#f4f4f4}.t{font-size:20px;font-weight:700;text-align:right;margin-top:16px}.f{display:flex;gap:40px;margin-top:70px}.f div{flex:1;border-top:1px solid #111;text-align:center;padding-top:6px;font-size:12px}</style><h1>AUTO REGINA</h1><small>Orden de trabajo ${esc(o.number)} · ${esc(o.date)}</small><table>${r('Cliente',String(o.clientLabel||''))}${r('Vehículo',o.vehicleLabel)}${r('Kilometraje',o.km)}${r('Servicio',o.service)}${r('Estado',o.status)}${r('Diagnóstico / trabajo',o.description)}${r('Observaciones',o.notes)}</table><div class="t">Total: ${money(o.total)}</div><div class="f"><div>Firma del cliente</div><div>Firma del taller</div></div><script>onload=()=>setTimeout(()=>print(),300)<\/script></html>`);
+w.document.close();
+};
+window.verHistorial=id=>{
+const v=store.vehicles.find(x=>x.id===id);if(!v)return;
+const list=store.orders.filter(o=>String(o.vehicleLabel||'').startsWith(v.plate+' ')).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+let b=$('#histBackdrop');
+if(!b){document.body.insertAdjacentHTML('beforeend','<div class="modal-backdrop" id="histBackdrop"><div class="modal"><div class="modal-head"><h2 id="histTitle"></h2><button class="close">×</button></div><div id="histBody"></div></div></div>');b=$('#histBackdrop');b.onclick=e=>{if(e.target===b)b.classList.remove('show')};b.querySelector('.close').onclick=()=>b.classList.remove('show');}
+$('#histTitle').textContent=v.plate+' · '+v.brand+' '+v.model;
+const total=list.reduce((s,o)=>s+(Number(o.total)||0),0);
+$('#histBody').innerHTML=`<p class="muted">Propietario: ${esc(v.clientName||'—')} · ${list.length} trabajo(s) · ${money(total)} en total</p>`+table(['Fecha','Orden','Servicio','Km','Estado','Total'],list.map(o=>`<tr><td>${esc(o.date)}</td><td><strong>${esc(o.number)}</strong></td><td>${esc(o.service)}</td><td>${esc(o.km)}</td><td><span class="badge ${done(o.status)?'green':'gold'}">${esc(o.status)}</span></td><td>${money(o.total)}</td></tr>`));
+b.classList.add('show');
+};
+function renderExtra(){
+const mes=today().slice(0,7),mesO=store.orders.filter(o=>String(o.date).startsWith(mes));
+const cobrado=mesO.filter(o=>done(o.status)).reduce((s,o)=>s+(Number(o.total)||0),0);
+const curso=mesO.filter(o=>!done(o.status)).reduce((s,o)=>s+(Number(o.total)||0),0);
+const lim=Date.now()-180*864e5;
+const rec=store.vehicles.map(v=>{const os=store.orders.filter(o=>String(o.vehicleLabel||'').startsWith(v.plate+' ')).sort((a,b)=>String(b.date).localeCompare(String(a.date)));return {v,last:os[0]?.date};}).filter(x=>x.last&&new Date(x.last).getTime()<lim).slice(0,5);
+$('#extraPanel').innerHTML=`<div class="stats" style="grid-template-columns:1fr 1fr">
+<div class="stat"><div class="stat-top">Cobrado este mes</div><strong>${money(cobrado)}</strong></div>
+<div class="stat"><div class="stat-top">En curso este mes</div><strong>${money(curso)}</strong></div></div>
+<div class="panel"><div class="panel-head"><h3>Para contactar (más de 6 meses sin pasar)</h3></div>${rec.length?table(['Vehículo','Propietario','Último trabajo','Acción'],rec.map(({v,last})=>{const c=store.clients.find(x=>x.id===v.clientId);return `<tr><td><strong>${esc(v.plate)}</strong> · ${esc(v.brand)} ${esc(v.model)}</td><td>${esc(v.clientName)}</td><td>${esc(last)}</td><td><button class="btn gold small" onclick="window.open('https://wa.me/${digits(c?.phone)}?text='+encodeURIComponent('Hola ${esc(v.clientName).split(' ')[0]}, te escribimos de Auto Regina. Ya pasó un tiempo desde el último service de tu ${esc(v.brand)} ${esc(v.model)}. ¿Querés sacar un turno?'),'_blank')">WhatsApp</button></td></tr>`;})):'<div class="empty">Nadie para contactar por ahora.</div>'}</div>`;
+}
+const _ra=renderAll;renderAll=function(){_ra();renderExtra();};
+renderAll();
+})();
+</script>
+<script>
+/* ===== PRO 2: repuestos y mano de obra, pagos, fotos, alertas y gráficos ===== */
+(function(){
+const done=s=>["Finalizada","Entregada"].includes(s);
+const J=x=>{try{return JSON.parse(x||"[]")}catch(e){return[]}};
+const sumI=o=>J(o.itemsJson).reduce((s,i)=>s+(+i.c||0)*(+i.p||0),0);
+const paid=o=>J(o.pagosJson).reduce((s,p)=>s+(+p.m||0),0);
+const tot=o=>sumI(o)||(+o.total||0);
+const saldo=o=>Math.max(0,tot(o)-paid(o));
+let cur={items:[],pagos:[],fotos:[],id:null};
+const rw=(l,r,x)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px"><span>${l}</span><span style="white-space:nowrap">${r} <button type="button" class="btn danger small" onclick="${x}">×</button></span></div>`;
+function oxRender(){
+const it=cur.items,pg=cur.pagos,t=it.reduce((s,i)=>s+i.c*i.p,0),p=pg.reduce((s,x)=>s+x.m,0),tf=$("[name=total]");
+if(it.length){tf.value=t;tf.readOnly=true;}else tf.readOnly=false;
+const T=it.length?t:(+tf.value||0),S=Math.max(0,T-p);
+$("#oxItems").innerHTML=it.map((i,n)=>rw(`${esc(i.d)} <small class="muted">· ${esc(i.t)} · ${i.c} x ${money(i.p)}</small>`,`<b>${money(i.c*i.p)}</b>`,`oxDel('items',${n})`)).join("")||"<div class='muted' style='padding:6px 0'>Sin ítems cargados</div>";
+$("#oxPagos").innerHTML=pg.map((x,n)=>rw(`${esc(x.f)} <small class="muted">· ${esc(x.k)}</small>`,`<b>${money(x.m)}</b>`,`oxDel('pagos',${n})`)).join("")||"<div class='muted' style='padding:6px 0'>Sin pagos registrados</div>";
+$("#oxSum").innerHTML=`Total <b>${money(T)}</b> · Pagado <b style="color:var(--green)">${money(p)}</b> · Saldo <b style="color:${S?"var(--red)":"var(--green)"}">${money(S)}</b>`;
+$("#oxFotos").innerHTML=cur.fotos.map((f,n)=>`<span style="position:relative;display:inline-block;margin:4px"><img src="${f}" style="width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)"><button type="button" class="btn danger small" style="position:absolute;top:-6px;right:-6px;padding:2px 7px" onclick="oxDel('fotos',${n})">×</button></span>`).join("");
+$("[name=itemsJson]").value=JSON.stringify(it);$("[name=pagosJson]").value=JSON.stringify(pg);
+}
+window.oxDel=(k,n)=>{cur[k].splice(n,1);if(k==="fotos")db.ref("taller/fotos/"+cur.id).set(cur.fotos.length?cur.fotos:null);oxRender();};
+window.oxAdd=()=>{const d=$("#oxD").value.trim(),c=+$("#oxC").value||1,p=+$("#oxP").value;if(!d||!p)return alert("Completá descripción y precio");cur.items.push({d,t:$("#oxT").value,c,p});$("#oxD").value="";$("#oxP").value="";$("#oxC").value=1;oxRender();};
+window.oxPay=()=>{const m=+$("#oxM").value;if(!m)return alert("Ingresá el monto");cur.pagos.push({m,k:$("#oxK").value,f:today()});$("#oxM").value="";oxRender();};
+function small(file){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.6));};im.src=fr.result;};fr.readAsDataURL(file);});}
+const _oo=openOrder;
+openOrder=function(o=null){_oo(o);
+cur={items:J(o&&o.itemsJson),pagos:J(o&&o.pagosJson),fotos:[],id:o?o.id:crypto.randomUUID()};if(!o)editing=cur.id;
+$("#modalFields .form-grid").insertAdjacentHTML("beforeend",`<div class="full" id="ox"><input type="hidden" name="itemsJson"><input type="hidden" name="pagosJson">
+<label>Repuestos y mano de obra</label><div id="oxItems"></div>
+<input class="field" id="oxD" placeholder="Descripción (ej: Pastillas de freno)" style="margin-top:8px">
+<div style="display:grid;grid-template-columns:1.4fr .7fr 1fr;gap:6px;margin-top:6px"><select class="field" id="oxT" style="padding:11px 6px"><option>Repuesto</option><option>Mano de obra</option></select><input class="field" id="oxC" type="number" min="1" value="1"><input class="field" id="oxP" type="number" placeholder="Precio $"></div>
+<button type="button" class="btn light small" style="margin-top:6px" onclick="oxAdd()">+ Agregar ítem</button>
+<label style="margin-top:16px">Pagos / seña</label><div id="oxPagos"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px"><input class="field" id="oxM" type="number" placeholder="Monto $"><select class="field" id="oxK" style="padding:11px 6px"><option>efectivo</option><option>transferencia</option></select><button type="button" class="btn light small" onclick="oxPay()">+ Pago</button></div>
+<div id="oxSum" style="margin-top:12px;padding:10px;border-radius:10px;background:var(--card2)"></div>
+<label style="margin-top:16px">Fotos del vehículo</label><input class="field" id="oxF" type="file" accept="image/*" multiple><div id="oxFotos"></div></div>`);
+$("#ox").addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault();});
+$("[name=total]").addEventListener("input",oxRender);
+$("#oxF").onchange=async e=>{for(const f of e.target.files){if(cur.fotos.length>=6){alert("Máximo 6 fotos por orden");break;}cur.fotos.push(await small(f));}e.target.value="";try{await db.ref("taller/fotos/"+cur.id).set(cur.fotos);}catch(x){alert("No se pudieron guardar las fotos: "+x.message);}oxRender();};
+oxRender();
+db.ref("taller/fotos/"+cur.id).once("value").then(s=>{const v=s.val();if(v&&!cur.fotos.length){cur.fotos=Array.isArray(v)?v:Object.values(v);oxRender();}}).catch(()=>{});
+};
+const _dl=del;del=function(t,id){if(t==="orders"&&confirm("¿Seguro que querés eliminar este registro?")){db.ref("taller/fotos/"+id).remove().catch(()=>{});store.orders=store.orders.filter(x=>x.id!==id);save();return;}if(t!=="orders")_dl(t,id);};
+window.del=del;
+renderOrders=function(){
+const q=($("#searchOrders").value||"").toLowerCase(),f=$("#filterStatus").value;
+const a=store.orders.filter(o=>(!f||o.status===f)&&[o.number,o.clientLabel,o.vehicleLabel,o.service].join(" ").toLowerCase().includes(q));
+$("#ordersTable").innerHTML=table(["Orden","Fecha","Cliente","Vehículo","Servicio","Estado","Total / Pago","Acciones"],[...a].sort((x,y)=>String(y.date).localeCompare(String(x.date))).map(o=>{const T=tot(o),P=paid(o),S=saldo(o);return `<tr>
+<td><strong>${esc(o.number)}</strong></td><td>${esc(o.date)}</td><td>${esc(o.clientLabel)}</td><td>${esc(o.vehicleLabel)}</td><td>${esc(o.service)}</td>
+<td><span class="badge ${done(o.status)?"green":"gold"}">${esc(o.status)}</span></td><td>${money(T)}<br><span class="badge ${T&&!S?"green":P?"gold":""}">${T&&!S?"Pagada":P?"Debe "+money(S):"Sin pago"}</span></td>
+<td><div class="actions"><button class="btn light small" onclick="editItem('orders','${o.id}')">Editar</button><button class="btn gold small" onclick="avisarOrden('${o.id}')">Avisar</button><button class="btn light small" onclick="printOrder('${o.id}')">Imprimir</button><button class="btn light small" onclick="shareOrderQr('${o.id}')">QR</button><button class="btn danger small" onclick="del('orders','${o.id}')">Eliminar</button></div></td></tr>`;}));
+};
+$("#extraPanel").insertAdjacentHTML("beforebegin",'<div id="extra2"></div>');
+function renderExtra2(){
+const O=store.orders,hoy=Date.now(),pend=(typeof solicitudesTurno!=="undefined"?solicitudesTurno:[]).filter(t=>(t.status||"pendiente").toLowerCase()==="pendiente").length;
+const dem=O.filter(o=>!done(o.status)&&hoy-new Date(o.date).getTime()>7*864e5).length;
+const deuda=O.filter(o=>done(o.status)).reduce((s,o)=>s+saldo(o),0),deudores=O.filter(o=>done(o.status)&&saldo(o)>0).length;
+const al=(n,t,c,go2)=>`<div class="stat" style="border-top:3px solid ${c};cursor:pointer;margin:0" ${go2?`onclick="go('${go2}')"`:""}><div class="stat-top">${t}</div><strong>${n}</strong></div>`;
+const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ms.push({k:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),l:d.toLocaleDateString("es-AR",{month:"short"}),v:0});}
+O.filter(o=>done(o.status)).forEach(o=>{const m=ms.find(x=>String(o.date).startsWith(x.k));if(m)m.v+=tot(o);});
+const mx=Math.max(1,...ms.map(m=>m.v));
+const bars=ms.map((m,i)=>{const h=Math.round(90*m.v/mx),x=14+i*48;return `<rect x="${x}" y="${105-h}" width="34" height="${h}" rx="6" fill="var(--accent)" opacity="${i==5?1:.55}"/><text x="${x+17}" y="122" text-anchor="middle" font-size="11" fill="var(--muted)">${m.l}</text><text x="${x+17}" y="${99-h}" text-anchor="middle" font-size="10" fill="var(--text)">${m.v?Math.round(m.v/1000)+"k":""}</text>`;}).join("");
+const ST=["Pendiente","En reparación","Esperando repuestos","Finalizada","Entregada"],mxs=Math.max(1,...ST.map(s=>O.filter(o=>o.status===s).length));
+const sb=ST.map(s=>{const n=O.filter(o=>o.status===s).length;return `<div style="display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px"><span style="width:118px;color:var(--muted)">${s}</span><div style="flex:1;background:var(--card2);border-radius:6px;height:14px"><div style="width:${100*n/mxs}%;height:14px;border-radius:6px;background:${done(s)?"var(--green)":"var(--accent)"}"></div></div><b style="width:18px;text-align:right">${n}</b></div>`;}).join("");
+$("#extra2").innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px">${al(pend,"Turnos por responder","var(--accent)","turnos")}${al(dem,"Órdenes demoradas (+7 días)","var(--red)","ordenes")}${al(money(deuda)+(deudores?` <small class="muted">(${deudores})</small>`:""),"Saldo por cobrar","var(--red)","ordenes")}</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px"><div class="panel"><div class="panel-head"><h3>Facturado por mes</h3></div><svg viewBox="0 0 300 130" style="width:100%">${bars}</svg></div><div class="panel"><div class="panel-head"><h3>Órdenes por estado</h3></div>${sb}</div></div>`;
+}
+const _rt=renderTurnos;renderTurnos=function(){_rt();if($("#extra2"))renderExtra2();};
+const _ra=renderAll;renderAll=function(){_ra();renderExtra2();};
+renderAll();
+})();
+</script>
+<script>
+/* ===== Selector de color ===== */
+(function(){
+const T=[["Ámbar","#f5a524","#2a1b00"],["Azul","#3b82f6","#ffffff"],["Verde","#22c55e","#04210f"],["Rojo","#ef4444","#ffffff"],["Violeta","#8b5cf6","#ffffff"],["Celeste","#06b6d4","#00222a"]];
+function ap(i){const t=T[i]||T[0],r=document.documentElement.style;r.setProperty("--accent",t[1]);r.setProperty("--accent-ink",t[2]);try{localStorage.setItem("ar_theme",i);}catch(e){}
+document.querySelectorAll(".swt").forEach((b,k)=>b.style.outline=k==i?"2px solid #fff":"none");const m=document.querySelector("meta[name=theme-color]");if(m)m.content="#0e1319";}
+let c=0;try{c=+localStorage.getItem("ar_theme")||0;}catch(e){}
+const w=document.createElement("span");w.style.cssText="display:inline-flex;gap:6px;align-items:center;padding:0 4px";
+T.forEach((t,i)=>{const b=document.createElement("button");b.className="swt";b.title=t[0];b.style.cssText=`width:22px;height:22px;border-radius:50%;border:0;background:${t[1]};outline-offset:2px`;b.onclick=()=>ap(i);w.appendChild(b);});
+document.querySelector(".topbar .quick").prepend(w);ap(c);
+})();
+</script>
+<script>
+/* ===== PrintSheet v2: hoja imprimible (A4) ===== */
+(function(){
+const TALLER={nombre:"AUTO REGINA",sub:"Taller mecánico",dir:"",tel:""};
+const st=document.createElement("style");st.textContent=`#printSheet{display:none;position:fixed;inset:0;z-index:90;background:#0e1319f2;overflow:auto;padding:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ps-bar{max-width:794px;margin:0 auto 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ps-note{font-size:12px;color:#8d9aab}
+.ps-page{max-width:794px;margin:0 auto;background:#fff;color:#1a2433;border-radius:10px;padding:34px 38px;font:13px/1.5 system-ui,-apple-system,Arial}
+.ps-page *{box-sizing:border-box}
+.ps-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:16px;border-bottom:3px solid #102c49}
+.ps-b{display:flex;gap:12px;align-items:center}.ps-m{width:50px;height:50px;border-radius:12px;background:#102c49;color:#e4bd58;display:grid;place-items:center;font-weight:800;font-size:20px}
+.ps-b b{display:block;font-size:20px;letter-spacing:1.5px;color:#102c49}.ps-b span{color:#667085;font-size:12px}
+.ps-o{text-align:right}.ps-o small{display:block;color:#667085;letter-spacing:1px;font-size:11px}.ps-o b{font-size:22px;color:#102c49}.ps-o span{display:block;color:#667085;font-size:12px}
+.ps-t{margin:20px 0 8px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#667085;font-weight:700;border-bottom:1px solid #d9dee7;padding-bottom:4px}
+.ps-g{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}.ps-g div small{display:block;color:#667085;font-size:11px}.ps-g div b{font-weight:600}
+.ps-x{white-space:pre-wrap;border:1px solid #d9dee7;border-radius:8px;padding:10px 12px;min-height:38px}
+.ps-i{width:100%;border-collapse:collapse}.ps-i th{background:#102c49;color:#fff;text-align:left;padding:8px 10px;font-size:12px}.ps-i td{padding:8px 10px;border-bottom:1px solid #e6e9ef}.ps-i tr:nth-child(even) td{background:#f6f8fb}.ps-i .r{text-align:right}
+.ps-tot{margin:14px 0 0 auto;width:260px;border:1px solid #d9dee7;border-radius:8px;overflow:hidden;page-break-inside:avoid}.ps-tot div{display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #e6e9ef}.ps-tot div:last-child{border:0;background:#102c49;color:#fff;font-weight:700;font-size:15px}
+.ps-f{display:flex;gap:48px;margin-top:64px;page-break-inside:avoid}.ps-f div{flex:1;border-top:1px solid #1a2433;text-align:center;padding-top:6px;font-size:12px;color:#667085}
+.ps-n{margin-top:26px;text-align:center;color:#667085;font-size:11px}
+@page{size:A4;margin:12mm}
+@media print{html{color-scheme:light!important}html,body{background:#fff!important;margin:0!important;padding:0!important}body>*:not(#printSheet){display:none!important}#printSheet{display:block!important;position:static;background:#fff;padding:0;overflow:visible}.ps-bar{display:none}.ps-page{border-radius:0;padding:0;max-width:none;box-shadow:none}}`;document.head.appendChild(st);
+const J=x=>{try{return JSON.parse(x||"[]")}catch(e){return[]}};
+const calc=o=>{const it=J(o.itemsJson),pg=J(o.pagosJson),T=it.reduce((s,i)=>s+(+i.c||0)*(+i.p||0),0)||(+o.total||0),P=pg.reduce((s,p)=>s+(+p.m||0),0);return{it,pg,T,P,S:Math.max(0,T-P)};};
+const tx=o=>{const {it,T,P,S}=calc(o);return ["AUTO REGINA - Orden "+o.number+" ("+o.date+")","Cliente: "+String(o.clientLabel||"").split(" · ")[0],"Vehículo: "+(o.vehicleLabel||"-"),"Servicio: "+(o.service||"-")+" | Estado: "+o.status,o.description?"Trabajo: "+o.description:"",...it.map(i=>"- "+i.d+" ("+i.t+") "+i.c+" x "+money(i.p)),"Total: "+money(T),P?"Pagado: "+money(P)+" | Saldo: "+money(S):""].filter(Boolean).join("\n");};
+window.psWA=id=>{const o=store.orders.find(x=>x.id===id);if(!o)return;const c=store.clients.find(x=>x.name+" · "+x.phone===o.clientLabel);window.open("https://wa.me/"+String(c&&c.phone||"").replace(/\D/g,"")+"?text="+encodeURIComponent(tx(o)),"_blank");};
+window.psCopy=async(b,id)=>{const o=store.orders.find(x=>x.id===id);if(!o)return;try{await navigator.clipboard.writeText(tx(o));b.textContent="Copiado ✓";}catch(e){prompt("Copiá el resumen:",tx(o));}};
+window.printOrder=id=>{
+const o=store.orders.find(x=>x.id===id);if(!o)return;const {it,pg,T,P,S}=calc(o);
+const cl=String(o.clientLabel||"").split(" · "),g=(k,v)=>`<div><small>${k}</small><b>${esc(v||"—")}</b></div>`;
+let el=document.getElementById("printSheet");if(!el){el=document.createElement("div");el.id="printSheet";document.body.appendChild(el);}
+el.innerHTML=`<div class="ps-bar"><button class="btn primary" onclick="window.print()">Imprimir / guardar PDF</button><button class="btn gold" onclick="psWA('${id}')">Enviar por WhatsApp</button><button class="btn light" onclick="psCopy(this,'${id}')">Copiar resumen</button><button class="btn light" onclick="document.getElementById('printSheet').style.display='none'">Cerrar</button></div>
+<div class="ps-page"><div class="ps-h"><div class="ps-b"><div class="ps-m">AR</div><div><b>${esc(TALLER.nombre)}</b><span>${esc(TALLER.sub)}${TALLER.dir?" · "+esc(TALLER.dir):""}${TALLER.tel?" · "+esc(TALLER.tel):""}</span></div></div><div class="ps-o"><small>ORDEN DE TRABAJO</small><b>${esc(o.number)}</b><span>Ingreso: ${esc(o.date)}</span></div></div>
+<div class="ps-t">Datos del cliente y vehículo</div><div class="ps-g">${g("Cliente",cl[0])}${g("Teléfono",cl[1])}${g("Vehículo",o.vehicleLabel)}${g("Kilometraje",o.km)}${g("Servicio",o.service)}${g("Estado",o.status)}</div>
+<div class="ps-t">Diagnóstico / trabajo</div><div class="ps-x">${esc(o.description||"")}</div>
+${o.notes?`<div class="ps-t">Observaciones</div><div class="ps-x">${esc(o.notes)}</div>`:""}
+${it.length?`<div class="ps-t">Detalle</div><table class="ps-i"><tr><th>Descripción</th><th>Tipo</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Subtotal</th></tr>${it.map(i=>`<tr><td>${esc(i.d)}</td><td>${esc(i.t)}</td><td class="r">${esc(i.c)}</td><td class="r">${money(i.p)}</td><td class="r">${money(i.c*i.p)}</td></tr>`).join("")}</table>`:""}
+<div class="ps-tot">${P?`<div><span>Pagado</span><span>${money(P)}</span></div><div><span>Saldo</span><span>${money(S)}</span></div>`:""}<div><span>TOTAL</span><span>${money(T)}</span></div></div>
+<div class="ps-f"><div>Firma del cliente</div><div>Firma del taller</div></div><div class="ps-n">Gracias por confiar en ${esc(TALLER.nombre)}</div></div>`;
+el.style.display="block";el.scrollTop=0;};
+})();
+</script>
+<div id="login"><form id="loginForm"><div class="brand-mark" style="margin:0 auto 12px">AR</div><h2>Auto Regina</h2><p class="muted">Ingresá con tu usuario del taller</p>
+<label>Email</label><input class="field" id="lgMail" type="email" required value="" autocomplete="username" inputmode="email">
+<label style="margin-top:12px">Contraseña</label><div style="position:relative"><input class="field" id="lgPass" type="password" required value="" autocomplete="current-password" style="padding-right:48px"><button type="button" id="lgEye" aria-label="Mostrar contraseña" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:20px;padding:6px 8px;color:var(--muted)">👁</button></div>
+<p id="lgMsg" style="color:var(--red);min-height:20px;margin:10px 0 0;font-size:13px"></p><button class="btn primary" id="lgBtn" style="width:100%" type="submit">Ingresar</button>
+<button type="button" id="lgForgot" style="margin-top:14px;border:0;background:transparent;color:var(--muted);font-size:13px;text-decoration:underline">Olvidé mi contraseña</button></form></div>
+<style>#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}#login form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;width:min(380px,100%);text-align:center}#login label{text-align:left}#login h2{margin:0}#lgBtn:disabled{opacity:.6}</style>
+<script>
+window.__authReady=new Promise(res=>{
+const ov=document.getElementById("login"),m=document.getElementById("lgMsg"),btn=document.getElementById("lgBtn"),pw=document.getElementById("lgPass"),mail=document.getElementById("lgMail");
+const say=(t,ok)=>{m.style.color=ok?"var(--green)":"var(--red)";m.textContent=t;};
+document.getElementById("lgEye").onclick=()=>{const h=pw.type==="password";pw.type=h?"text":"password";};
+let a=null;
+try{a=firebase.auth();}catch(e){}
+if(!a){say("No se pudo conectar con Firebase. Revisá tu internet y recargá la página.");btn.disabled=true;document.getElementById("loginForm").onsubmit=e=>e.preventDefault();return;}
+a.onAuthStateChanged(u=>{if(u&&!u.isAnonymous){ov.style.display="none";res(u);}else ov.style.display="flex";});
+document.getElementById("loginForm").onsubmit=async e=>{e.preventDefault();say("");btn.disabled=true;btn.textContent="Ingresando...";
+try{await Promise.race([a.signInWithEmailAndPassword(mail.value.trim(),pw.value),new Promise((_,rj)=>setTimeout(()=>rj({code:"timeout"}),20000))]);}
+catch(err){const c=String(err&&err.code||"");say(c.includes("timeout")?"Está tardando demasiado. Revisá tu internet o probá abrirlo en Chrome.":c.includes("network")?"Sin conexión. Revisá tu internet e intentá de nuevo.":c.includes("too-many")?"Demasiados intentos. Esperá unos minutos e intentá de nuevo.":/invalid|wrong|not-found|^$/.test(c)?"Email o contraseña incorrectos.":"No se pudo ingresar ("+c+"). Probá abrirlo en Chrome.");}
+btn.disabled=false;btn.textContent="Ingresar";};
+document.getElementById("lgForgot").onclick=async()=>{const e=mail.value.trim();if(!e){say("Escribí tu email arriba y tocá de nuevo.");return;}
+try{await a.sendPasswordResetEmail(e);say("Te enviamos un mail para crear una contraseña nueva. Revisá también spam.",true);}catch(err){say("No se pudo enviar el mail. Revisá que el email esté bien escrito.");}};
+const b=document.createElement("button");b.className="btn light";b.textContent="Salir";b.onclick=async()=>{await a.signOut();location.reload();};
+document.querySelector(".topbar .quick").appendChild(b);
+});
+</script>
+</body>
+</html>
